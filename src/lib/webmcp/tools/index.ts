@@ -12,7 +12,7 @@ export function buildTools(data: PortfolioData): ToolDef[] {
     return [
         {
             name: 'get_profile',
-            description: `Get ${data.name}'s full professional profile: pitch, titles, skills with self-assessed proficiency levels and years, availability, education, certifications, and links. Start here.`,
+            description: `Get ${data.name}'s full professional profile: pitch, titles, skills, confirmed proficiency and years where available, confirmed availability and education, certifications, and links. Start here.`,
             inputSchema: { type: 'object', properties: {} },
             annotations: { readOnlyHint: true },
             execute: async () =>

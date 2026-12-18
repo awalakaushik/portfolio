@@ -6,8 +6,8 @@ import type { PortfolioData, SkillEntry, ProjectEntry } from '../portfolio-data'
 
 export interface MatchedSkill {
     skill: string;
-    level: string;
-    years: number;
+    level?: SkillEntry['level'];
+    years?: number;
     mentions: number;
     evidence: { source: string; detail: string }[];
 }
@@ -95,16 +95,18 @@ export function scoreRole(
         if (mentions > 0) {
             matched.push({
                 skill: skill.name,
-                level: skill.level,
-                years: skill.years,
+                ...(skill.level !== undefined ? { level: skill.level } : {}),
+                ...(skill.years !== undefined ? { years: skill.years } : {}),
                 mentions,
                 evidence: evidenceFor(skill.name, data),
             });
         }
     }
-    matched.sort(
-        (a, b) => b.mentions * (LEVEL_WEIGHT[b.level] ?? 0.5) - a.mentions * (LEVEL_WEIGHT[a.level] ?? 0.5)
-    );
+    // Missing ratings are unknown, not low proficiency. When any match is
+    // unrated, report unweighted skill overlap rather than guessing weights.
+    const overlapOnly = matched.some((m) => m.level === undefined);
+    const weight = (m: MatchedSkill) => overlapOnly || m.level === undefined ? 1 : LEVEL_WEIGHT[m.level];
+    matched.sort((a, b) => b.mentions * weight(b) - a.mentions * weight(a));
 
     const gaps: Gap[] = [];
     for (const term of KNOWN_TECH_TERMS) {
@@ -117,9 +119,9 @@ export function scoreRole(
     }
 
     // Score: how much of the JD's detected tech surface is covered, weighted by
-    // proficiency. Requirements we can't detect at all don't count against or
-    // for — the verdict says so.
-    const coveredWeight = matched.reduce((sum, m) => sum + (LEVEL_WEIGHT[m.level] ?? 0.5), 0);
+    // proficiency when confirmed. Otherwise it measures overlap. Requirements
+    // we cannot detect do not count for or against the score.
+    const coveredWeight = matched.reduce((sum, m) => sum + weight(m), 0);
     const totalDetected = matched.length + gaps.length;
     const score =
         totalDetected === 0 ? 0 : Math.round(Math.min(100, (coveredWeight / totalDetected) * 100));
@@ -128,6 +130,8 @@ export function scoreRole(
     if (totalDetected === 0) {
         verdict =
             'No recognizable technical requirements detected in this description — the score is not meaningful. Try pasting the full job description.';
+    } else if (overlapOnly) {
+        verdict = `Skill overlap: ${matched.length} of ${totalDetected} detected requirements match. Proficiency is not confirmed for every match; this score measures overlap, not overall fit.`;
     } else if (score >= 75) {
         verdict = `Strong fit: ${matched.length} of ${totalDetected} detected requirements match, most at advanced/expert level.`;
     } else if (score >= 45) {

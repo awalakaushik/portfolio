@@ -5,6 +5,8 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "test": "node --experimental-strip-types --test tests/public-profile.test.mjs",
+    "test:profile-build": "node --test tests/public-profile-build.test.mjs",
     "preview": "astro preview",
     "astro": "astro"
   },

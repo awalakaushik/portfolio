@@ -14,7 +14,9 @@ export default function ResumeView({ data }: Props) {
     const [spec, setSpec] = useState<ResumeSpec | null>(null);
 
     useEffect(() => {
-        setSpec(readSession<ResumeSpec>('resume') ?? buildResume(data));
+        const saved = readSession<ResumeSpec>('resume');
+        // Older session drafts may contain education that is now withheld.
+        setSpec(saved ? { ...saved, education: data.education } : buildResume(data));
     }, [data]);
 
     if (!spec) return null;
@@ -107,14 +109,16 @@ export default function ResumeView({ data }: Props) {
                 )}
 
                 <section className="grid md:grid-cols-2 gap-6">
-                    <div>
-                        <h2 className="text-xs font-bold uppercase tracking-widest text-surface-400 dark:text-surface-500 mb-2">Education</h2>
-                        {spec.education.map((ed) => (
-                            <p key={ed.school} className="text-sm text-surface-700 dark:text-surface-300">
-                                {ed.degree}, {ed.school} ({ed.years})
-                            </p>
-                        ))}
-                    </div>
+                    {spec.education.length > 0 && (
+                        <div>
+                            <h2 className="text-xs font-bold uppercase tracking-widest text-surface-400 dark:text-surface-500 mb-2">Education</h2>
+                            {spec.education.map((ed) => (
+                                <p key={ed.school} className="text-sm text-surface-700 dark:text-surface-300">
+                                    {ed.degree}, {ed.school} ({ed.years})
+                                </p>
+                            ))}
+                        </div>
+                    )}
                     <div>
                         <h2 className="text-xs font-bold uppercase tracking-widest text-surface-400 dark:text-surface-500 mb-2">Certifications</h2>
                         {spec.certifications.map((c) => (
