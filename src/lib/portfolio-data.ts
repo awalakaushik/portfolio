@@ -1,5 +1,6 @@
 import { getCollection } from 'astro:content';
 import bio from '../data/bio.json';
+import { projectPublicDetails } from './public-profile';
 
 // Serializable snapshot of everything the WebMCP tools need. Assembled at
 // build time (content collections are server-only) and passed to the
@@ -7,8 +8,8 @@ import bio from '../data/bio.json';
 
 export interface SkillEntry {
     name: string;
-    level: 'beginner' | 'intermediate' | 'advanced' | 'expert';
-    years: number;
+    level?: 'beginner' | 'intermediate' | 'advanced' | 'expert';
+    years?: number;
     aliases: string[];
     category: string;
 }
@@ -48,7 +49,7 @@ export interface PortfolioData {
     location: string;
     email: string;
     website: string;
-    availability: { status: string; roles: string[]; location: string };
+    availability?: { status: string; roles: string[]; location: string };
     bio: string[];
     interests: string[];
     certifications: string[];
@@ -73,17 +74,11 @@ export async function getPortfolioData(): Promise<PortfolioData> {
         location: bio.location,
         email: bio.email,
         website: bio.website,
-        availability: {
-            status: bio.availability.status,
-            roles: bio.availability.roles,
-            location: bio.availability.location,
-        },
+        ...projectPublicDetails(bio),
         bio: bio.bio,
         interests: bio.interests,
         certifications: bio.certifications,
-        education: bio.education.map(({ school, degree, years }) => ({ school, degree, years })),
         social: bio.social,
-        skills: bio.skills as SkillEntry[],
         resumeSummaries: bio.resume.summaryByRole,
         projects: projects
             .sort((a, b) => a.data.order - b.data.order)

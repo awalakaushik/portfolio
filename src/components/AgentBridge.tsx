@@ -111,9 +111,11 @@ export default function AgentBridge({ data }: Props) {
                                 {fitReport.matched.slice(0, 6).map((m) => (
                                     <li key={m.skill} className="text-xs">
                                         <span className="font-medium text-surface-900 dark:text-white">{m.skill}</span>
-                                        <span className="text-surface-500 dark:text-surface-400">
-                                            {' '}— {m.level}, {m.years} yr{m.years === 1 ? '' : 's'}
-                                        </span>
+                                        {(m.level !== undefined || m.years !== undefined) && (
+                                            <span className="text-surface-500 dark:text-surface-400">
+                                                {' '}— {[m.level, m.years !== undefined ? `${m.years} yr${m.years === 1 ? '' : 's'}` : undefined].filter(Boolean).join(', ')}
+                                            </span>
+                                        )}
                                         {m.evidence[0] && (
                                             <p className="text-surface-400 dark:text-surface-500 mt-0.5">
                                                 {m.evidence[0].source}: {m.evidence[0].detail}
